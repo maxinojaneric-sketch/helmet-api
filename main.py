@@ -170,6 +170,12 @@ async def view_dashboard():
     # Group files by date
     from collections import defaultdict
     grouped_files = defaultdict(list)
+
+    def fmt_date(d):
+        """Convert YYYYMMDD to YYYY-MM-DD for display."""
+        if len(d) == 8 and d.isdigit():
+            return f"{d[:4]}-{d[4:6]}-{d[6:8]}"
+        return d
     
     for img_file in image_files:
         basename = os.path.basename(img_file)
@@ -187,7 +193,7 @@ async def view_dashboard():
         <div onclick="openDateFolder('{date_group}')" class="bg-slate-800 rounded-lg p-6 border border-slate-700 hover:border-blue-500 cursor-pointer transition flex flex-col items-center justify-center gap-3 shadow-md group">
             <svg class="w-16 h-16 text-slate-500 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
             <div class="text-center">
-                <h3 class="text-slate-200 font-mono font-bold text-lg">{date_group}</h3>
+                <h3 class="text-slate-200 font-mono font-bold text-lg">{fmt_date(date_group)}</h3>
                 <p class="text-slate-500 text-xs font-mono uppercase tracking-widest mt-1">{len(group_files)} FILES</p>
             </div>
         </div>
@@ -208,7 +214,7 @@ async def view_dashboard():
                 display_type = name_parts[-1].upper() if len(name_parts) >= 2 else "UNKNOWN"
                 
             if len(name_parts) >= 3:
-                display_time = f"{name_parts[0]} {name_parts[1].replace('-', ':')}"
+                display_time = f"{fmt_date(name_parts[0])} {name_parts[1].replace('-', ':')}"
             else:
                 display_time = " ".join(name_parts[:-1]).replace("-", ":") if len(name_parts) >= 2 else "Unknown Time"
             
@@ -242,7 +248,7 @@ async def view_dashboard():
         <div id="folder-{date_group}" class="date-folder-content hidden animate-fade-in">
             <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-4">
                 <h3 class="text-xl font-semibold text-slate-300 font-mono tracking-wide flex items-center">
-                    <span class="text-blue-500 mr-2">📂</span>{date_group}
+                    <svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>{fmt_date(date_group)}
                 </h3>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
